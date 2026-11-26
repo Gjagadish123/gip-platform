@@ -54,7 +54,7 @@ export function LiveBadge({ conn, syncedAt, online, className = '' }) {
   }
   if (conn === 'none') return null;
   const label = conn === 'live' ? 'Live' : conn === 'connecting' ? 'Connecting…' : online ? 'Reconnecting…' : 'Offline';
-  const dot = conn === 'live' ? 'bg-status-available' : conn === 'connecting' ? 'bg-ink-faint' : 'bg-status-mortgaged';
+  const dot = conn === 'live' ? 'bg-status-available' : conn === 'connecting' ? 'bg-ink-faint' : 'bg-[#f0a020]'; // amber = offline (not the Mortgaged pink)
   return (
     <p className={`inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] font-semibold text-navy-900 ${className}`} title={syncedAt ? `Last synced ${timeOf(syncedAt)}` : undefined}>
       <span className="relative flex h-2 w-2" aria-hidden="true">

@@ -137,7 +137,7 @@ function InventoryBody({ project, type, units }: { project: Project; type: Proje
   const currentTower = towers.some((t) => t.name === tower) ? tower : (towers[0]?.name ?? "")
   const towerUnits = useMemo(() => towers.find((t) => t.name === currentTower)?.units ?? [], [towers, currentTower])
 
-  const tableRows = useMemo(() => sortRows(matching, tableSort, type, project), [matching, tableSort, type, project])
+  const tableRows = useMemo(() => sortRows(matching, tableSort, type), [matching, tableSort, type])
   const tableOrder = useMemo(() => tableRows.map((u) => u.id), [tableRows])
 
   // What the current view shows, in its own order: "Select all shown", sheet ‹ › and Save & next use it.

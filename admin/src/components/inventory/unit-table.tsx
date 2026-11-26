@@ -28,7 +28,7 @@ interface Column {
 
 const dash = <span className="text-muted-foreground">–</span>
 
-function buildColumns(type: ProjectType, project: Project): Column[] {
+function buildColumns(type: ProjectType): Column[] {
   const f = new Set(type.unitFields)
   const cols: Column[] = []
   if (f.has("tower")) cols.push({ key: "tower", label: "Tower", sort: (u) => u.tower ?? "", cell: (u) => u.tower || dash })
@@ -68,9 +68,9 @@ function buildColumns(type: ProjectType, project: Project): Column[] {
   }
   if (f.has("corner")) cols.push({ key: "corner", label: "Corner", sort: (u) => (u.corner ? 1 : 0), cell: (u) => (u.corner ? "Yes" : dash) })
   cols.push({
-    key: "price", label: "Price", numeric: true, sort: (u) => unitPrice(u, project) ?? 0,
+    key: "price", label: "Price", numeric: true, sort: (u) => unitPrice(u) ?? 0,
     cell: (u) => {
-      const n = unitPrice(u, project)
+      const n = unitPrice(u)
       return n == null ? dash : <span title={formatINR(n)}>{formatINRCompact(n)}</span>
     },
   })
@@ -159,9 +159,9 @@ function numberColumn(type: ProjectType): Column {
 }
 
 /** Rows in table order. Ties (and "no sort") fall back to natural unit-number order. */
-export function sortRows(units: Unit[], sort: TableSort, type: ProjectType, project: Project): Unit[] {
+export function sortRows(units: Unit[], sort: TableSort, type: ProjectType): Unit[] {
   if (!sort) return units
-  const col = [numberColumn(type), ...buildColumns(type, project)].find((c) => c.key === sort.key)
+  const col = [numberColumn(type), ...buildColumns(type)].find((c) => c.key === sort.key)
   if (!col) return units
   const dir = sort.dir === "asc" ? 1 : -1
   return [...units].sort((a, b) => {
@@ -200,7 +200,7 @@ export function UnitTable({
   onOpen: (id: string) => void
   onResetFilters?: () => void
 }) {
-  const columns = useMemo(() => buildColumns(type, project), [type, project])
+  const columns = useMemo(() => buildColumns(type), [type])
   const numberCol = useMemo(() => numberColumn(type), [type])
 
   const nSelected = rows.reduce((n, u) => n + (selected.has(u.id) ? 1 : 0), 0)

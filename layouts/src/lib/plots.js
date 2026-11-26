@@ -6,9 +6,10 @@ import { makeProjector, buildPlotIndex } from './geo.js';
 /** Client order, as in the admin. */
 export const STATUSES = ['available', 'sold_out', 'mortgaged', 'registered', 'hold'];
 export const STATUS_LABEL = { available: 'Available', sold_out: 'Sold Out', mortgaged: 'Mortgaged', registered: 'Registered', hold: 'Hold' };
-/** On satellite: the demo's green, red and amber, plus blue and violet. Unknown = no live status (not loaded). */
-export const STATUS_COLOR = { available: '#1e9e5a', sold_out: '#d8443c', mortgaged: '#f0a020', registered: '#2f5fbf', hold: '#8e5bd0', unknown: '#dfe6ee' };
-/** Swatch classes: the admin's non-colour cues (plain, hatch, dots, folded corner, stripes). */
+/** On satellite: green, red, pink (Mortgaged, with pink stripes on the swatches; client, 26 Nov 2026), blue and violet.
+ * Unknown = no live status (not loaded). */
+export const STATUS_COLOR = { available: '#1e9e5a', sold_out: '#d8443c', mortgaged: '#f08cba', registered: '#2f5fbf', hold: '#8e5bd0', unknown: '#dfe6ee' };
+/** Swatch classes: the admin's non-colour cues (plain, hatch, pink stripes, folded corner, stripes). */
 export const STATUS_SWATCH = {
   available: 'bg-status-available',
   sold_out: 'bg-status-sold_out pattern-sold',

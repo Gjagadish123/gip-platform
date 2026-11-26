@@ -2,7 +2,7 @@
 import { AREA_UNIT_LABEL, UNIT_STATUSES, UNIT_STATUS_META } from "@/lib/constants"
 import { formatArea, formatDate, formatINR, formatINRCompact, formatNumber } from "@/lib/format"
 import { dueOf, unitPrice } from "@/lib/inventory"
-import type { AreaUnit, Facing, Project, ProjectType, Unit, UnitStatus } from "@/lib/types"
+import type { AreaUnit, Facing, ProjectType, Unit, UnitStatus } from "@/lib/types"
 
 export type InventoryView = "grid" | "table" | "layout"
 
@@ -98,14 +98,14 @@ export function roadText(u: Unit): string {
   return u.roadWidth2Ft ? `${u.roadWidthFt} ft & ${u.roadWidth2Ft} ft` : `${u.roadWidthFt} ft`
 }
 
-export function priceText(u: Unit, p: Project): string {
-  const n = unitPrice(u, p)
+export function priceText(u: Unit): string {
+  const n = unitPrice(u)
   if (n == null) return ""
   return n >= 1e5 ? `${formatINR(n)} (${formatINRCompact(n)})` : formatINR(n)
 }
 
 /** Label/value rows for the hover card and the sheet summary. Same facts the table shows. */
-export function unitFacts(u: Unit, type: ProjectType, p: Project): { label: string; value: string }[] {
+export function unitFacts(u: Unit, type: ProjectType): { label: string; value: string }[] {
   const rows: { label: string; value: string }[] = []
   if (u.tower) rows.push({ label: "Tower", value: `${u.tower} · Floor ${floorLabel(u.floor)}${u.bhk ? ` · ${u.bhk} BHK` : ""}` })
   if (u.block) rows.push({ label: "Block", value: u.block })
@@ -127,7 +127,7 @@ export function unitFacts(u: Unit, type: ProjectType, p: Project): { label: stri
   if (facing) rows.push({ label: "Facing", value: facing })
   const road = roadText(u)
   if (road) rows.push({ label: "Road", value: road })
-  const price = priceText(u, p)
+  const price = priceText(u)
   if (price) rows.push({ label: "Price", value: price })
   rows.push({
     label: "Status",

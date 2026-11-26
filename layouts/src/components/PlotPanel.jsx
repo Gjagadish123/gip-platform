@@ -2,14 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import Icon from './Icon.jsx';
 import { STATUS_LABEL, inr, inrShort, sqyd, facingText, roadText, plotPrice } from '../lib/plots.js';
-import { fmtDate, shareUrl } from '../lib/projects.js';
+import { shareUrl } from '../lib/projects.js';
 import { enquireAbout } from '../lib/mapBus.js';
 
 // text colours chosen for WCAG AA on each fill
 const STATUS_STYLE = {
   available: 'bg-status-available text-navy-900',
   sold_out: 'bg-[#c8372f] text-white',
-  mortgaged: 'bg-status-mortgaged text-navy-900',
+  mortgaged: 'bg-status-mortgaged pattern-mortgaged text-navy-900',
   registered: 'bg-status-registered text-white',
   hold: 'bg-status-hold text-white',
 };
@@ -96,7 +96,6 @@ export default function PlotPanel({ plot, plots, project, onClose, onSelect }) {
           ) : (
             <span className="inline-flex items-center rounded-full bg-navy-100 px-3 py-1 text-[13px] font-semibold text-ink-soft">Status unavailable</span>
           )}
-          {plot.dt && plot.status && <span className="num text-[12px] text-ink-muted">Since {fmtDate(plot.dt)}</span>}
         </div>
         <button type="button" onClick={close} aria-label="Close plot details" className="-mr-2 -mt-1 grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-navy-100">
           <Icon name="close" size={18} />

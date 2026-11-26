@@ -34,8 +34,8 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { useIsMobile } from "@/hooks/use-mobile"
-import { AREA_UNIT_LABEL, DEMO_TODAY, MORTGAGEES, UNIT_STATUS_META } from "@/lib/constants"
-import { formatArea, formatDate, formatDateTime, formatINR, formatINRCompact, formatNumber } from "@/lib/format"
+import { DEMO_TODAY, MORTGAGEES, UNIT_STATUS_META } from "@/lib/constants"
+import { formatArea, formatDate, formatDateTime, formatNumber } from "@/lib/format"
 import { canTransition } from "@/lib/inventory"
 import { setLeaveGuard } from "@/lib/leave-guard"
 import { todayIso, useDemo } from "@/lib/store"
@@ -222,9 +222,6 @@ export function UnitSheet({
     }
   }
 
-  // Price: per-area projects derive it (area × project rate) unless overridden; package projects store it.
-  const rate = project.price.mode === "per_area" && project.price.amount > 0 ? project.price : null
-  const derived = rate ? Math.round(draft.area * rate.amount) : undefined
   const dimsSqYd = draft.widthFt && draft.depthFt && type.areaUnit === "sq_yd" ? (draft.widthFt * draft.depthFt) / 9 : undefined
   const dimsOff = dimsSqYd != null && draft.area > 0 && Math.abs(dimsSqYd - draft.area) / draft.area > 0.02
   const meta = UNIT_STATUS_META[draft.status]
@@ -454,35 +451,14 @@ export function UnitSheet({
             </Section>
 
             <Section title="Price">
-              {rate ? (
-                <>
-                  <p className="text-sm tabular-nums">
-                    <span className="text-base font-semibold">{formatINR(draft.price ?? derived ?? 0)}</span>
-                    {(draft.price ?? derived ?? 0) >= 1e5 ? (
-                      <span className="text-muted-foreground"> ({formatINRCompact(draft.price ?? derived ?? 0)})</span>
-                    ) : null}
-                  </p>
-                  <p className="-mt-2 text-xs text-muted-foreground tabular-nums">
-                    {draft.price != null
-                      ? `Own price for this ${type.unitNoun.toLowerCase()}. Project rate would give ${formatINR(derived ?? 0)}.`
-                      : `${formatArea(draft.area, type.areaUnit)} × ${formatINR(rate.amount)} / ${AREA_UNIT_LABEL[rate.per]}, the project rate.`}
-                  </p>
-                  <label className="flex w-fit items-center gap-3 text-sm font-medium">
-                    <Switch
-                      checked={draft.price != null}
-                      onCheckedChange={(c) => set({ price: c ? (derived ?? 0) : undefined })}
-                    />
-                    Set a different price
-                  </label>
-                  {draft.price != null ? (
-                    <AmountInput value={draft.price} onChange={(n) => set({ price: n || 0 })} aria-label={`Price of ${name}`} />
-                  ) : null}
-                </>
-              ) : (
-                <FieldRow label="Total price" htmlFor={`${id}-price`} description="Shown for this unit; leave empty if it follows the project price.">
-                  <AmountInput id={`${id}-price`} value={draft.price ?? 0} onChange={(n) => set({ price: n || undefined })} />
-                </FieldRow>
-              )}
+              <FieldRow
+                label="Price"
+                htmlFor={`${id}-price`}
+                optional
+                description={`Shown only when you enter it; nothing is worked out from the project rate. Leave it at 0 if this ${type.unitNoun.toLowerCase()} has no price yet.`}
+              >
+                <AmountInput id={`${id}-price`} value={draft.price ?? 0} onChange={(n) => set({ price: n || undefined })} />
+              </FieldRow>
             </Section>
 
             <Section title="History">

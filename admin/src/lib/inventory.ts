@@ -2,7 +2,7 @@
 // from research/inventory-ux.md §10 (scratchpad tools/range.mjs + tools/helpers.mjs), ported with types.
 // Self-check: scratchpad checks/data-check.mjs.
 import { UNIT_STATUSES, UNIT_STATUS_META } from './constants';
-import type { AreaUnit, Project, ProjectType, SizeRange, Unit, UnitStatus } from './types';
+import type { AreaUnit, ProjectType, SizeRange, Unit, UnitStatus } from './types';
 
 /** Natural order: '2' < '10', '12' < '12A'. */
 export const naturalCompare = new Intl.Collator('en', { numeric: true, sensitivity: 'base' }).compare;
@@ -123,10 +123,12 @@ export function dueSummary(units: Iterable<Unit>): { count: number; total: numbe
 /** Counts in client order, for bars and percents(). */
 export const countsInOrder = (c: StatusCounts) => UNIT_STATUSES.map((s) => c[s]);
 
-/** ₹ total: explicit unit price, else area × the project's per-area rate. undefined when neither applies. */
-export function unitPrice(u: Unit, p: Project): number | undefined {
-  if (u.price != null) return u.price;
-  return p.price.mode === 'per_area' && p.price.amount > 0 ? Math.round(u.area * p.price.amount) : undefined;
+/**
+ * ₹ total of a unit: only the price an admin entered for it. Nothing is worked out from the project rate (client,
+ * 26 Nov 2026: "show it only if they enter the price, otherwise keep it 0"). undefined when none was entered.
+ */
+export function unitPrice(u: Pick<Unit, 'price'>): number | undefined {
+  return u.price && u.price > 0 ? u.price : undefined;
 }
 
 /** {min, max} of unit areas; null for an empty inventory. */

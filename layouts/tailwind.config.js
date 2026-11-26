@@ -8,7 +8,7 @@ export default {
         ink: { DEFAULT: '#14161c', soft: '#464851', muted: '#676f7e', faint: '#a4a6b0' },
         line: '#dfe5ef',
         survey: '#f2c14e',
-        status: { available: '#1e9e5a', sold_out: '#d8443c', mortgaged: '#f0a020', registered: '#2f5fbf', hold: '#8e5bd0' },
+        status: { available: '#1e9e5a', sold_out: '#d8443c', mortgaged: '#f08cba', registered: '#2f5fbf', hold: '#8e5bd0' },
       },
       fontFamily: { sans: ['Archivo', 'Inter', 'system-ui', 'sans-serif'] },
       boxShadow: {

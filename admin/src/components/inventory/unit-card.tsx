@@ -13,13 +13,12 @@ import { unitFacts, unitName } from "./model"
 export function UnitCard({
   unit,
   type,
-  project,
   style,
   className,
 }: {
   unit: Unit
   type: ProjectType
-  project: Project
+  project?: Project
   style?: CSSProperties
   className?: string
 }) {
@@ -37,7 +36,7 @@ export function UnitCard({
         <StatusBadge status={unit.status} />
       </div>
       <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
-        {unitFacts(unit, type, project).map((f) => (
+        {unitFacts(unit, type).map((f) => (
           <div key={f.label} className="contents">
             <dt className="text-muted-foreground">{f.label}</dt>
             <dd className="tabular-nums">{f.value}</dd>
