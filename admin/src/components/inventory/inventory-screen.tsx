@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Kbd } from "@/components/ui/kbd"
 import { getProjectType, liveLayoutUrl, UNIT_STATUS_META } from "@/lib/constants"
-import { canTransition, compressRanges, isGuarded, naturalCompare, statusCounts } from "@/lib/inventory"
+import { canTransition, compressRanges, dueSummary, isGuarded, naturalCompare, statusCounts } from "@/lib/inventory"
 import { isLiveLayout } from "@/lib/layouts"
 import { GC6_PROJECT_ID } from "@/lib/mock"
 import { todayIso, useDemo, useProject, useUnits, type StatusChangeOptions } from "@/lib/store"
@@ -230,8 +230,9 @@ function InventoryBody({ project, type, units }: { project: Project; type: Proje
       toast(`${who} already ${UNIT_STATUS_META[to].label}. Nothing changed.`)
       return
     }
-    // ≤ 10 plain changes apply at once (undo toast); more, or any guarded/flagged transition, confirm first.
-    const confirm = changing.length > 10 || changing.some((u) => {
+    // ≤ 10 plain changes apply at once (undo toast); more, or any guarded/flagged transition, confirm first. Sold Out
+    // always asks: its dialog takes the optional due amount (client, 26 Nov 2026).
+    const confirm = to === "sold_out" || changing.length > 10 || changing.some((u) => {
       const c = canTransition(u.status, to, type)
       return isGuarded(c) || !!c.warn
     })
@@ -455,6 +456,7 @@ function InventoryBody({ project, type, units }: { project: Project; type: Proje
         updatedAt={project.inventoryUpdatedAt}
         sampleNote={sampleNoteFor(project, units)}
         liveHref={live && project.publishing.state === "published" ? liveLayoutUrl(project.id) : undefined}
+        due={dueSummary(filtered)}
       />
 
       <div className="flex flex-col gap-3">

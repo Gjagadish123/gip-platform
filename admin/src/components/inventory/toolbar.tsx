@@ -6,7 +6,7 @@
 import { useId, useMemo, type Ref } from "react"
 import { ChevronDown, LayoutGrid, ListFilter, Map as MapIcon, Rows3, Search } from "lucide-react"
 
-import { StatusBar, StatusLegend, StatusSwatch } from "@/components/form"
+import { DueSwatch, StatusBar, StatusLegend, StatusSwatch } from "@/components/form"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -24,7 +24,7 @@ import { Kbd } from "@/components/ui/kbd"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { AREA_UNIT_LABEL, UNIT_STATUSES, UNIT_STATUS_META } from "@/lib/constants"
-import { formatDate, formatNumber } from "@/lib/format"
+import { formatDate, formatINR, formatNumber } from "@/lib/format"
 import type { StatusCounts } from "@/lib/inventory"
 import type { Facing, ProjectType, Unit, UnitStatus } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -47,6 +47,7 @@ export function InventorySummary({
   updatedAt,
   sampleNote,
   liveHref,
+  due,
 }: {
   type: ProjectType
   /** All units in the project. */
@@ -65,6 +66,8 @@ export function InventorySummary({
   sampleNote?: string
   /** The live layouts app for this project: status changes show there within seconds. */
   liveHref?: string
+  /** Sold Out units with money due (admin only). */
+  due?: { count: number; total: number }
 }) {
   const noun = type.unitNounPlural.toLowerCase()
   const counted = UNIT_STATUSES.reduce((n, s) => n + counts[s], 0)
@@ -91,11 +94,20 @@ export function InventorySummary({
             </>
           ) : null}
         </p>
-        {/* Available is in the legend; on phones the legend carries the counts on its own. */}
-        <p className="hidden text-sm text-muted-foreground tabular-nums sm:block">
-          Sold <span className="font-medium text-foreground">{formatNumber(sold)}</span>
-          {sold ? ` (${formatNumber(counts.sold_out)} Sold Out + ${formatNumber(counts.registered)} Registered)` : ""}
-        </p>
+        <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+          {/* Available is in the legend; on phones the legend carries the counts on its own. */}
+          <p className="hidden text-sm text-muted-foreground tabular-nums sm:block">
+            Sold <span className="font-medium text-foreground">{formatNumber(sold)}</span>
+            {sold ? ` (${formatNumber(counts.sold_out)} Sold Out + ${formatNumber(counts.registered)} Registered)` : ""}
+          </p>
+          {due?.count ? (
+            <p className="flex items-center gap-1.5 text-sm text-muted-foreground tabular-nums">
+              <DueSwatch className="self-center" />
+              Due <span className="font-medium text-foreground">{formatINR(due.total)}</span> on {formatNumber(due.count)}{" "}
+              {due.count === 1 ? type.unitNoun.toLowerCase() : noun}
+            </p>
+          ) : null}
+        </div>
       </div>
       <StatusBar counts={counts} height={8} noun={noun} />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">

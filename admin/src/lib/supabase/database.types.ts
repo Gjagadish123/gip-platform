@@ -306,6 +306,7 @@ export type Database = {
           created_at: string
           depth_ft: number | null
           document_no: string | null
+          due_amount: number | null
           facing: string | null
           facing2: string | null
           floor: number | null
@@ -336,6 +337,7 @@ export type Database = {
           created_at?: string
           depth_ft?: number | null
           document_no?: string | null
+          due_amount?: number | null
           facing?: string | null
           facing2?: string | null
           floor?: number | null
@@ -365,6 +367,7 @@ export type Database = {
           created_at?: string
           depth_ft?: number | null
           document_no?: string | null
+          due_amount?: number | null
           facing?: string | null
           facing2?: string | null
           floor?: number | null
@@ -442,6 +445,7 @@ export type Database = {
           p_batch_id: string
           p_date?: string
           p_document_no?: string
+          p_due_amount?: number
           p_from?: Database["public"]["Enums"]["unit_status"][]
           p_message: string
           p_mortgaged_to?: string

@@ -13,13 +13,13 @@ import { PublishBadge } from "@/components/projects/list/project-badges"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { projectTypeLabel } from "@/lib/constants"
-import { formatDate, formatNumber, formatRelative } from "@/lib/format"
+import { formatDate, formatINR, formatINRCompact, formatNumber, formatRelative } from "@/lib/format"
 import { naturalCompare } from "@/lib/inventory"
 import { useNow } from "@/lib/store"
 import type { ID, Project, Unit } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
-type SortKey = "name" | "available" | "updated"
+type SortKey = "name" | "available" | "due" | "updated"
 type Sort = { key: SortKey; dir: 1 | -1 } | null
 
 /** Ongoing projects, the dashboard's main block (visual-direction §6.4 table rules, §6.6 columns). */
@@ -34,6 +34,7 @@ export function ProjectsTable({ projects, units }: { projects: Project[]; units:
     const by: Record<SortKey, (a: ProjectRow, b: ProjectRow) => number> = {
       name: (a, b) => naturalCompare(a.p.name, b.p.name),
       available: (a, b) => a.available - b.available,
+      due: (a, b) => a.due.total - b.due.total,
       updated: (a, b) => a.updated.localeCompare(b.updated),
     }
     return [...base].sort((a, b) => by[sort.key](a, b) * sort.dir || naturalCompare(a.p.name, b.p.name))
@@ -99,13 +100,14 @@ export function ProjectsTable({ projects, units }: { projects: Project[]; units:
           <TableHead className={cn(head, "hidden min-[1366px]:table-cell")}>Type</TableHead>
           <TableHead className={cn(head, "w-[88px] md:w-auto")}>Inventory</TableHead>
           {sortHead("available", "Available", "hidden text-right md:table-cell")}
+          {sortHead("due", "Due", "hidden text-right lg:table-cell")}
           <TableHead className={cn(head, "hidden text-right lg:table-cell")}>Price from</TableHead>
           {sortHead("updated", "Updated", "hidden text-right lg:table-cell")}
           <TableHead className={cn(head, "w-[116px] pr-4 md:w-auto")}>Publishing</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {rows.map(({ p, type, counts, total, updated }) => {
+        {rows.map(({ p, type, counts, total, updated, due }) => {
           const noun = type.unitNounPlural.toLowerCase()
           return (
             <TableRow key={p.id} className="h-12 cursor-pointer" onClick={(e) => openRow(e, p.id)}>
@@ -153,6 +155,16 @@ export function ProjectsTable({ projects, units }: { projects: Project[]; units:
                     {formatNumber(counts.available)}
                     <span className="text-muted-foreground"> / {formatNumber(total)}</span>
                   </>
+                ) : (
+                  <span className="text-muted-foreground">–</span>
+                )}
+              </TableCell>
+              <TableCell className="hidden px-3 text-right tabular-nums lg:table-cell">
+                {due.count ? (
+                  <span title={`${formatINR(due.total)} due on ${formatNumber(due.count)} sold ${due.count === 1 ? type.unitNoun.toLowerCase() : noun}`}>
+                    <span className="font-medium text-status-due-fg">{formatINRCompact(due.total)}</span>
+                    <span className="text-muted-foreground"> · {formatNumber(due.count)}</span>
+                  </span>
                 ) : (
                   <span className="text-muted-foreground">–</span>
                 )}

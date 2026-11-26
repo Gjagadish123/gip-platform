@@ -2,7 +2,7 @@
 // Self-check: scratchpad dash/check.sh (compiles this file + src/lib, asserts over the seed).
 import { DEMO_NOW, UNIT_STATUSES, getProjectType } from "@/lib/constants"
 import { formatDate, toIsoDate } from "@/lib/format"
-import { emptyCounts, naturalCompare, percents, statusCounts, type StatusCounts } from "@/lib/inventory"
+import { dueSummary, emptyCounts, naturalCompare, percents, statusCounts, type StatusCounts } from "@/lib/inventory"
 import type { ActivityEvent, ID, Project, ProjectType, Unit, UnitStatus } from "@/lib/types"
 import { validateProject, type Issue } from "@/lib/validate"
 
@@ -26,6 +26,8 @@ export function inventorySummary(projects: Project[], units: Units) {
     sellable,
     percents: percents(UNIT_STATUSES.map((s) => counts[s])),
     sample: tracked.some((p) => p.statusSample),
+    /** Money still due on Sold Out units (admin only). */
+    due: dueSummary(tracked.flatMap((p) => units[p.id])),
   }
 }
 
@@ -40,6 +42,8 @@ export interface ProjectRow {
   available: number
   /** Later of inventoryUpdatedAt and publishing.updatedAt ('YYYY-MM-DD'). */
   updated: string
+  /** Money still due on its Sold Out units. */
+  due: { count: number; total: number }
 }
 
 export function ongoingRows(projects: Project[], units: Units): ProjectRow[] {
@@ -57,6 +61,7 @@ export function ongoingRows(projects: Project[], units: Units): ProjectRow[] {
         total: own.length,
         available: counts?.available ?? -1,
         updated: inv > p.publishing.updatedAt ? inv : p.publishing.updatedAt,
+        due: dueSummary(own),
       }
     })
 }

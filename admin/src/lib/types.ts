@@ -123,6 +123,7 @@ export interface Unit {
   statusNote?: string;        // e.g. 'Mortgaged to HMDA under LP 2046/HMDA/SWFL/2026'
   mortgagedTo?: MortgagedTo;  // only while status = mortgaged
   documentNo?: string;        // sale deed document no., only while status = registered
+  dueAmount?: number;         // ₹ the buyer still owes, only while status = sold_out (admin only, never public)
   sample?: boolean;           // status is demo data, not client-confirmed
   history: StatusEvent[];     // oldest first
 }

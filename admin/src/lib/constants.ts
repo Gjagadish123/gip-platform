@@ -38,14 +38,14 @@ export const UNIT_STATUSES: UnitStatus[] = ['available', 'sold_out', 'mortgaged'
 export const UNIT_STATUS_META: Record<UnitStatus, {
   label: string;
   token: 'available' | 'sold' | 'mortgaged' | 'registered' | 'hold'; // → --status-<token>, .tile[data-s]
-  pattern: 'plain' | 'hatch' | 'dots' | 'corner' | 'stripes';
+  pattern: 'plain' | 'hatch' | 'slant' | 'corner' | 'stripes';
   key: '1' | '2' | '3' | '4' | '5';
   dateLabel: string;    // label of the status-date input
   description: string;  // one line for tooltips / the sheet
 }> = {
   available: { label: 'Available', token: 'available', pattern: 'plain', key: '1', dateLabel: 'Available from', description: 'Open for sale.' },
   sold_out: { label: 'Sold Out', token: 'sold', pattern: 'hatch', key: '2', dateLabel: 'Sold on', description: 'Booked or agreement signed; sale deed not yet registered.' },
-  mortgaged: { label: 'Mortgaged', token: 'mortgaged', pattern: 'dots', key: '3', dateLabel: 'Mortgaged on', description: 'Held as security with the approving authority until released.' },
+  mortgaged: { label: 'Mortgaged', token: 'mortgaged', pattern: 'slant', key: '3', dateLabel: 'Mortgaged on', description: 'Held as security with the approving authority until released.' },
   registered: { label: 'Registered', token: 'registered', pattern: 'corner', key: '4', dateLabel: 'Registered on', description: 'Sale deed registered at the Sub-Registrar office. Final.' },
   hold: { label: 'Hold', token: 'hold', pattern: 'stripes', key: '5', dateLabel: 'On hold since', description: 'Blocked for a buyer while the booking is confirmed. Not open for sale.' },
 };

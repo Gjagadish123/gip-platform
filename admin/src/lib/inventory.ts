@@ -103,6 +103,23 @@ export function statusCounts(units: Unit[]): StatusCounts {
   return c;
 }
 
+/** ₹ still due on a unit: only a Sold Out unit carries one (admin only). */
+export const dueOf = (u: Pick<Unit, 'status' | 'dueAmount'>) => (u.status === 'sold_out' && u.dueAmount ? u.dueAmount : 0);
+
+/** How a unit is drawn in the admin: a Sold Out unit with money due shows as "due" (yellow), the rest by status. */
+export type UnitTone = UnitStatus | 'due';
+export const unitTone = (u: Pick<Unit, 'status' | 'dueAmount'>): UnitTone => (dueOf(u) ? 'due' : u.status);
+
+/** Units with money due and the total. */
+export function dueSummary(units: Iterable<Unit>): { count: number; total: number } {
+  let count = 0, total = 0;
+  for (const u of units) {
+    const d = dueOf(u);
+    if (d) { count++; total += d; }
+  }
+  return { count, total };
+}
+
 /** Counts in client order, for bars and percents(). */
 export const countsInOrder = (c: StatusCounts) => UNIT_STATUSES.map((s) => c[s]);
 

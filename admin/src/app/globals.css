@@ -66,6 +66,10 @@
   --color-status-mortgaged-fg: var(--status-mortgaged-fg);
   --color-status-mortgaged-on: var(--status-mortgaged-on);
   --color-status-mortgaged-soft: var(--status-mortgaged-soft);
+  --color-status-due: var(--status-due);
+  --color-status-due-fg: var(--status-due-fg);
+  --color-status-due-on: var(--status-due-on);
+  --color-status-due-soft: var(--status-due-soft);
   --color-status-registered: var(--status-registered);
   --color-status-registered-fg: var(--status-registered-fg);
   --color-status-registered-on: var(--status-registered-on);
@@ -139,10 +143,16 @@
   --status-sold-on: oklch(1 0 0);
   --status-sold-fg: oklch(0.52 0.19 27);
   --status-sold-soft: oklch(0.955 0.025 27);
-  --status-mortgaged: oklch(0.8 0.15 70);
-  --status-mortgaged-on: oklch(0.3 0.07 55);
-  --status-mortgaged-fg: oklch(0.52 0.12 60);
-  --status-mortgaged-soft: oklch(0.96 0.045 75);
+  /* Mortgaged is pink with pink diagonal stripes; the yellow it had marks a Sold Out plot with money due (client,
+     26 Nov 2026; admin only, the website and live layouts keep their own colours). */
+  --status-mortgaged: oklch(0.85 0.09 350);
+  --status-mortgaged-on: oklch(0.32 0.1 355);
+  --status-mortgaged-fg: oklch(0.55 0.18 355);
+  --status-mortgaged-soft: oklch(0.96 0.03 350);
+  --status-due: oklch(0.8 0.15 70);
+  --status-due-on: oklch(0.3 0.07 55);
+  --status-due-fg: oklch(0.52 0.12 60);
+  --status-due-soft: oklch(0.96 0.045 75);
   --status-registered: oklch(0.45 0.15 264);
   --status-registered-on: oklch(1 0 0);
   --status-registered-fg: oklch(0.45 0.15 264);
@@ -198,10 +208,14 @@
   --status-sold-on: oklch(1 0 0);
   --status-sold-fg: oklch(0.74 0.14 27);
   --status-sold-soft: oklch(0.29 0.07 27);
-  --status-mortgaged: oklch(0.81 0.15 72);
-  --status-mortgaged-on: oklch(0.2 0.05 55);
-  --status-mortgaged-fg: oklch(0.84 0.12 75);
-  --status-mortgaged-soft: oklch(0.29 0.05 70);
+  --status-mortgaged: oklch(0.82 0.1 350);
+  --status-mortgaged-on: oklch(0.22 0.07 355);
+  --status-mortgaged-fg: oklch(0.82 0.12 350);
+  --status-mortgaged-soft: oklch(0.29 0.06 350);
+  --status-due: oklch(0.81 0.15 72);
+  --status-due-on: oklch(0.2 0.05 55);
+  --status-due-fg: oklch(0.84 0.12 75);
+  --status-due-soft: oklch(0.29 0.05 70);
   --status-registered: oklch(0.57 0.15 264);
   --status-registered-on: oklch(1 0 0);
   --status-registered-fg: oklch(0.76 0.1 264);
@@ -219,13 +233,16 @@
 }
 
 /* Non-colour cues, identical on tiles, legend swatches and bars (inventory-ux.md §5.3).
-   Available is plain, Sold Out hatch, Mortgaged dots, Registered folded corner, Hold horizontal stripes. */
+   Available is plain, Sold Out hatch, Mortgaged pink stripes the other way, Registered folded corner, Hold horizontal
+   stripes. A Sold Out plot with money due keeps the hatch on yellow. */
 @utility pattern-sold {
   background-image: repeating-linear-gradient(135deg, oklch(0 0 0 / 0.18) 0 2px, transparent 2px 6px);
 }
 @utility pattern-mortgaged {
-  background-image: radial-gradient(oklch(0.3 0.07 55 / 0.22) 1.1px, transparent 1.3px);
-  background-size: 5px 5px;
+  background-image: repeating-linear-gradient(45deg, oklch(0.6 0.2 355 / 0.6) 0 2px, transparent 2px 6px);
+}
+@utility pattern-due {
+  background-image: repeating-linear-gradient(135deg, oklch(0 0 0 / 0.18) 0 2px, transparent 2px 6px);
 }
 @utility pattern-registered {
   background-image: linear-gradient(225deg, oklch(1 0 0 / 0.9) 0 7px, transparent 7px);
@@ -258,8 +275,12 @@
   .tile[data-s="mortgaged"] {
     --st: var(--status-mortgaged);
     --st-on: var(--status-mortgaged-on);
-    background-image: radial-gradient(oklch(0.3 0.07 55 / 0.22) 1.1px, transparent 1.3px);
-    background-size: 5px 5px;
+    background-image: repeating-linear-gradient(45deg, oklch(0.6 0.2 355 / 0.6) 0 2px, transparent 2px 6px);
+  }
+  .tile[data-s="due"] {
+    --st: var(--status-due);
+    --st-on: var(--status-due-on);
+    background-image: repeating-linear-gradient(135deg, oklch(0 0 0 / 0.18) 0 2px, transparent 2px 6px);
   }
   .tile[data-s="registered"] {
     --st: var(--status-registered);

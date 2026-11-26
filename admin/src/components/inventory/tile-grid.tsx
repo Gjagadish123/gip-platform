@@ -17,6 +17,7 @@ import {
   type ReactNode,
 } from "react"
 
+import { unitTone } from "@/lib/inventory"
 import type { Project, ProjectType, Unit, UnitStatus } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -90,7 +91,7 @@ const Tile = memo(function Tile({
       aria-selected={selected}
       aria-label={dim ? `${label}, outside filter` : label}
       data-id={unit.id}
-      data-s={unit.status}
+      data-s={unitTone(unit)}
       data-active={active || undefined}
       data-open={open || undefined}
       data-dim={dim || undefined}

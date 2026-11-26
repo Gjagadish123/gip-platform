@@ -48,7 +48,7 @@ import { GuardNotice, StatusSegmented } from "./status-change"
 const EDIT_KEYS = [
   "block", "area", "widthFt", "depthFt", "facing", "facing2", "roadWidthFt", "roadWidth2Ft", "corner",
   "builtUpAreaSqFt", "bedrooms", "tower", "floor", "bhk", "carpetAreaSqFt", "price",
-  "status", "statusDate", "statusNote", "mortgagedTo", "documentNo",
+  "status", "statusDate", "statusNote", "mortgagedTo", "documentNo", "dueAmount",
 ] as const satisfies readonly (keyof Unit)[]
 
 const norm = (v: unknown) => (v === undefined || v === null || v === "" || v === false ? "" : v)
@@ -184,12 +184,13 @@ export function UnitSheet({
 
   function setStatus(s: UnitStatus) {
     if (s === base!.status) {
-      set({ status: s, statusDate: base!.statusDate, statusNote: base!.statusNote, mortgagedTo: base!.mortgagedTo, documentNo: base!.documentNo })
+      set({ status: s, statusDate: base!.statusDate, statusNote: base!.statusNote, mortgagedTo: base!.mortgagedTo, documentNo: base!.documentNo, dueAmount: base!.dueAmount })
     } else {
       set({
         status: s, statusDate: todayIso(), statusNote: "",
         mortgagedTo: s === "mortgaged" ? (base!.mortgagedTo ?? "HMDA") : undefined,
         documentNo: s === "registered" ? base!.documentNo : undefined,
+        dueAmount: undefined,
       })
     }
     setConfirmed(false)
@@ -348,6 +349,16 @@ export function UnitSheet({
                         ))}
                       </SelectContent>
                     </Select>
+                  </FieldRow>
+                ) : null}
+                {draft.status === "sold_out" ? (
+                  <FieldRow
+                    label="Due amount"
+                    htmlFor={`${id}-due`}
+                    optional
+                    description="Still to be paid. Shown in yellow; clear it once paid. Admin only."
+                  >
+                    <AmountInput id={`${id}-due`} value={draft.dueAmount ?? 0} onChange={(n) => set({ dueAmount: n || undefined })} />
                   </FieldRow>
                 ) : null}
                 {draft.status === "registered" ? (

@@ -69,6 +69,7 @@ const UNIT_COLUMNS = {
   builtUpAreaSqFt: 'built_up_area_sqft', bedrooms: 'bedrooms', tower: 'tower', floor: 'floor', bhk: 'bhk',
   carpetAreaSqFt: 'carpet_area_sqft', price: 'price', status: 'status', statusDate: 'status_date',
   statusNote: 'status_note', mortgagedTo: 'mortgaged_to', documentNo: 'document_no', sample: 'sample',
+  dueAmount: 'due_amount',
 } as const satisfies Record<Exclude<keyof Unit, 'id' | 'projectId' | 'history'>, keyof UnitRow>;
 const UNIT_FIELDS = Object.entries(UNIT_COLUMNS) as [keyof typeof UNIT_COLUMNS, keyof UnitRow][];
 

@@ -48,7 +48,7 @@ const TOKEN: Record<Token, { fill: string; fg: string; soft: string; dot: string
 const PATTERN: Record<Pattern, string> = {
   plain: "",
   hatch: "pattern-sold",
-  dots: "pattern-mortgaged",
+  slant: "pattern-mortgaged",
   corner: "pattern-registered",
   stripes: "pattern-hold",
 }
@@ -95,6 +95,16 @@ export function StatusSwatch({ status, className }: { status: UnitStatus; classN
           : cn("shadow-[inset_0_0_0_1px_var(--tile-edge)]", statusFillClass(status)),
         className,
       )}
+    />
+  )
+}
+
+/** The yellow swatch of a Sold Out plot with money due (the hatch on yellow), for legends and dashboard figures. */
+export function DueSwatch({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("inline-block size-3 shrink-0 rounded-[2px] bg-status-due pattern-due shadow-[inset_0_0_0_1px_var(--tile-edge)]", className)}
     />
   )
 }

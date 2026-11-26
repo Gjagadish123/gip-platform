@@ -67,7 +67,7 @@ export const useNow = () => useSyncExternalStore(subscribeMinute, minuteNow, () 
 /** Toasts from the store wait a tick: the <Toaster> subscribes in its own mount effect, after the store hydrates. */
 const notify = (show: () => void) => { if (typeof window !== 'undefined') setTimeout(show, 0); };
 
-export interface StatusChangeOptions { note?: string; date?: string; mortgagedTo?: MortgagedTo; documentNo?: string }
+export interface StatusChangeOptions { note?: string; date?: string; mortgagedTo?: MortgagedTo; documentNo?: string; dueAmount?: number }
 
 export interface DemoActions {
   createProject(input: { name: string; typeId: ID; lifecycle: Lifecycle }): ID;
@@ -367,11 +367,13 @@ export function createDemoStore() {
             ...u, status: to, statusDate: opts.date ?? today, statusNote: note,
             mortgagedTo: to === 'mortgaged' ? (opts.mortgagedTo ?? u.mortgagedTo) : undefined,
             documentNo: to === 'registered' ? (opts.documentNo ?? u.documentNo) : undefined,
+            dueAmount: to === 'sold_out' ? (opts.dueAmount ?? u.dueAmount) : undefined,
             sample: false,
             history: [...u.history, {
               from: u.status, to, at, by, ...(note && { note }), batchId,
               prev: { status: u.status, status_date: u.statusDate ?? null, status_note: u.statusNote ?? null,
-                mortgaged_to: u.mortgagedTo ?? null, document_no: u.documentNo ?? null, sample: !!u.sample },
+                mortgaged_to: u.mortgagedTo ?? null, document_no: u.documentNo ?? null, sample: !!u.sample,
+                due_amount: u.dueAmount ?? null },
             }],
           };
         });
@@ -391,7 +393,7 @@ export function createDemoStore() {
       });
       if (numbers.length) write((db) => remote.setUnitStatuses(db, {
         projectId, numbers, from, to, batchId, message, note, date: opts.date ?? today,
-        mortgagedTo: opts.mortgagedTo, documentNo: opts.documentNo,
+        mortgagedTo: opts.mortgagedTo, documentNo: opts.documentNo, dueAmount: to === 'sold_out' ? opts.dueAmount : undefined,
       }));
       return batchId;
     },
@@ -416,8 +418,8 @@ export function createDemoStore() {
           next = list.map((u) => {
             const p = rec.prev.get(u.id);
             if (!p || u.history.at(-1)?.batchId !== batchId) return u;
-            const { status, statusDate, statusNote, mortgagedTo, documentNo, sample } = p;
-            return { ...u, status, statusDate, statusNote, mortgagedTo, documentNo, sample, history: u.history.slice(0, -1) };
+            const { status, statusDate, statusNote, mortgagedTo, documentNo, dueAmount, sample } = p;
+            return { ...u, status, statusDate, statusNote, mortgagedTo, documentNo, dueAmount, sample, history: u.history.slice(0, -1) };
           });
         }
         const meta = rec.prevProject;
@@ -443,6 +445,7 @@ export function createDemoStore() {
           ...unit, id: `${projectId}:${unit.number}`, projectId,
           mortgagedTo: unit.status === 'mortgaged' ? unit.mortgagedTo : undefined,
           documentNo: unit.status === 'registered' ? unit.documentNo : undefined,
+          dueAmount: unit.status === 'sold_out' && unit.dueAmount ? unit.dueAmount : undefined,
         };
         if (statusChanged && next.history.at(-1)?.to !== unit.status) {
           next = {

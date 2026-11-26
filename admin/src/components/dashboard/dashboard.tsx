@@ -13,11 +13,11 @@ import { ProjectsTable } from "@/components/dashboard/projects-table"
 import { RecentChanges } from "@/components/dashboard/recent-changes"
 import { StatusChangesChart } from "@/components/dashboard/status-changes-chart"
 import { SampleBadge } from "@/components/form/hints"
-import { StatusBar, StatusSwatch } from "@/components/form/status"
+import { DueSwatch, StatusBar, StatusSwatch } from "@/components/form/status"
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { UNIT_STATUSES, UNIT_STATUS_META } from "@/lib/constants"
-import { formatNumber, pct, plural } from "@/lib/format"
+import { formatINR, formatINRCompact, formatNumber, pct, plural } from "@/lib/format"
 import { useDemo } from "@/lib/store"
 import type { ID, Project, Unit, UnitStatus } from "@/lib/types"
 
@@ -120,6 +120,18 @@ function StatStrip({ projects, units }: { projects: Project[]; units: Record<ID,
               : "–"
           }
         />
+        <div className="min-w-0" title={s.due.total ? `${formatINR(s.due.total)} still due` : undefined}>
+          <dt className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <DueSwatch />
+            Due amount
+          </dt>
+          <dd className="mt-1 font-condensed text-[2rem]/9 font-semibold tracking-[-0.01em] tabular-nums">
+            {s.due.total ? formatINRCompact(s.due.total) : "₹0"}
+          </dd>
+          <dd className="text-xs text-muted-foreground tabular-nums">
+            {s.due.count ? `on ${plural(s.due.count, "sold unit", "sold units")}` : "Nothing due"}
+          </dd>
+        </div>
       </dl>
       <div className="mt-5 flex items-center gap-3">
         <StatusBar counts={s.counts} height={8} noun="units" className="flex-1" />

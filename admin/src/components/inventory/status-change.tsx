@@ -4,7 +4,7 @@
 import { useId, useState } from "react"
 import { ArrowRight, TriangleAlert } from "lucide-react"
 
-import { StatusSwatch } from "@/components/form"
+import { AmountInput, StatusSwatch } from "@/components/form"
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -148,6 +148,7 @@ function DialogBody({
   const [date, setDate] = useState(today)
   const [note, setNote] = useState("")
   const [mortgagedTo, setMortgagedTo] = useState<MortgagedTo>("HMDA")
+  const [due, setDue] = useState(0)
   const [confirmed, setConfirmed] = useState(false)
   const [tried, setTried] = useState(false)
 
@@ -169,6 +170,7 @@ function DialogBody({
       date,
       note: note.trim() || undefined,
       ...(to === "mortgaged" && { mortgagedTo }),
+      ...(to === "sold_out" && due > 0 && { dueAmount: due }),
     })
   }
 
@@ -241,6 +243,18 @@ function DialogBody({
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+          ) : null}
+          {to === "sold_out" ? (
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${id}-due`}>
+                Due amount
+                <span className="font-normal text-muted-foreground">Optional</span>
+              </Label>
+              <AmountInput id={`${id}-due`} value={due} onChange={setDue} aria-describedby={`${id}-due-hint`} />
+              <p id={`${id}-due-hint`} className="text-xs text-muted-foreground">
+                {n > 1 ? `Set for each of the ${formatNumber(n)}. ` : ""}Shown in yellow until it is cleared. Admin only.
+              </p>
             </div>
           ) : null}
         </div>

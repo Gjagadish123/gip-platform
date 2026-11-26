@@ -10,6 +10,7 @@ import { ArrowUpRight, Map as MapIcon, Maximize, Minus, Plus } from "lucide-reac
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { liveLayoutUrl } from "@/lib/constants"
+import { unitTone, type UnitTone } from "@/lib/inventory"
 import { hasDigitalLayout, layoutInfo, loadLayout, type LayoutPlan, type PlanRing } from "@/lib/layouts"
 import { useAssetUrl } from "@/lib/media-store"
 import type { Project, ProjectType, Unit, UnitStatus } from "@/lib/types"
@@ -50,21 +51,23 @@ function geometryOf(plan: LayoutPlan) {
 type Plot = ReturnType<typeof geometryOf>["plots"][number]
 
 // Literal class names so Tailwind generates them.
-const FILL: Record<UnitStatus, string> = {
+const FILL: Record<UnitTone, string> = {
   available: "fill-status-available-soft",
   sold_out: "fill-status-sold",
+  due: "fill-status-due",
   mortgaged: "fill-status-mortgaged",
   registered: "fill-status-registered",
   hold: "fill-status-hold",
 }
-const INK: Record<UnitStatus, string> = {
+const INK: Record<UnitTone, string> = {
   available: "fill-status-available-fg",
   sold_out: "fill-status-sold-on",
+  due: "fill-status-due-on",
   mortgaged: "fill-status-mortgaged-on",
   registered: "fill-status-registered-on",
   hold: "fill-status-hold-on",
 }
-const PATTERN: Partial<Record<UnitStatus, string>> = { sold_out: "hatch", mortgaged: "dots", registered: "corner", hold: "stripes" }
+const PATTERN: Partial<Record<UnitTone, string>> = { sold_out: "hatch", due: "hatch", mortgaged: "slant", registered: "corner", hold: "stripes" }
 
 type ViewBox = { x: number; y: number; w: number; h: number }
 
@@ -123,10 +126,11 @@ const PlotsLayer = memo(function PlotsLayer({
             />
           )
         }
-        const pattern = PATTERN[u.status]
+        const tone = unitTone(u)
+        const pattern = PATTERN[tone]
         return (
           <g key={p.number} data-id={u.id} className="cursor-pointer">
-            <path d={p.d} className={cn(FILL[u.status], "stroke-background")} strokeWidth={0.35} />
+            <path d={p.d} className={cn(FILL[tone], "stroke-background")} strokeWidth={0.35} />
             {pattern ? <path d={p.d} fill={`url(#${uid}-${pattern})`} pointerEvents="none" /> : null}
           </g>
         )
@@ -150,7 +154,7 @@ const LabelsLayer = memo(function LabelsLayer({
     <g pointerEvents="none" className="font-condensed" fontSize={4.2} fontWeight={600} textAnchor="middle" dominantBaseline="central">
       {plots.map((p) => {
         const u = byNumber.get(p.number)
-        const ink = !u || (matchIds && !matchIds.has(u.id)) ? "fill-muted-foreground" : INK[u.status]
+        const ink = !u || (matchIds && !matchIds.has(u.id)) ? "fill-muted-foreground" : INK[unitTone(u)]
         return (
           <text key={p.number} x={p.cx} y={p.cy} transform={upright(rot, p.cx, p.cy)} className={ink}>
             {p.number}
@@ -355,8 +359,9 @@ export function LayoutView({
             <pattern id={`${uid}-hatch`} width={6 * px} height={6 * px} patternUnits="userSpaceOnUse" patternTransform={`rotate(${rot ? -45 : 45})`}>
               <rect width={2 * px} height={6 * px} style={{ fill: "oklch(0 0 0 / 0.18)" }} />
             </pattern>
-            <pattern id={`${uid}-dots`} width={5 * px} height={5 * px} patternUnits="userSpaceOnUse">
-              <circle cx={2.5 * px} cy={2.5 * px} r={1.1 * px} style={{ fill: "oklch(0.3 0.07 55 / 0.3)" }} />
+            {/* Mortgaged: pink 2px stripe every 6px, the other diagonal from the Sold Out hatch. */}
+            <pattern id={`${uid}-slant`} width={6 * px} height={6 * px} patternUnits="userSpaceOnUse" patternTransform={`rotate(${rot ? 45 : -45})`}>
+              <rect width={2 * px} height={6 * px} style={{ fill: "oklch(0.6 0.2 355 / 0.6)" }} />
             </pattern>
             {/* Hold: 1.5px dark stripe every 5px, level on screen like the tiles. */}
             <pattern id={`${uid}-stripes`} width={5 * px} height={5 * px} patternUnits="userSpaceOnUse" patternTransform={rot ? "rotate(-90)" : undefined}>

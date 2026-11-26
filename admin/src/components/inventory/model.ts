@@ -1,7 +1,7 @@
 // Pure helpers shared by the inventory views (grid, matrix, table, layout, sheet). No React here.
 import { AREA_UNIT_LABEL, UNIT_STATUSES, UNIT_STATUS_META } from "@/lib/constants"
 import { formatArea, formatDate, formatINR, formatINRCompact, formatNumber } from "@/lib/format"
-import { unitPrice } from "@/lib/inventory"
+import { dueOf, unitPrice } from "@/lib/inventory"
 import type { AreaUnit, Facing, Project, ProjectType, Unit, UnitStatus } from "@/lib/types"
 
 export type InventoryView = "grid" | "table" | "layout"
@@ -133,6 +133,8 @@ export function unitFacts(u: Unit, type: ProjectType, p: Project): { label: stri
     label: "Status",
     value: `${UNIT_STATUS_META[u.status].label}${u.statusDate ? ` since ${formatDate(u.statusDate)}` : ""}`,
   })
+  const due = dueOf(u)
+  if (due) rows.push({ label: "Due", value: formatINR(due) })
   return rows
 }
 

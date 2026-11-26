@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { AREA_UNIT_LABEL, UNIT_STATUSES } from "@/lib/constants"
 import { formatDate, formatFacing, formatINR, formatINRCompact, formatNumber } from "@/lib/format"
-import { naturalCompare, unitPrice } from "@/lib/inventory"
+import { dueOf, naturalCompare, unitPrice } from "@/lib/inventory"
 import type { Project, ProjectType, Unit } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -75,6 +75,14 @@ function buildColumns(type: ProjectType, project: Project): Column[] {
     },
   })
   cols.push({ key: "status", label: "Status", sort: (u) => UNIT_STATUSES.indexOf(u.status), cell: (u) => <StatusBadge status={u.status} /> })
+  // What a Sold Out unit still owes (admin only); sorting by it brings the largest dues to the top.
+  cols.push({
+    key: "due", label: "Due", numeric: true, sort: (u) => dueOf(u),
+    cell: (u) => {
+      const d = dueOf(u)
+      return d ? <span className="font-medium text-status-due-fg">{formatINR(d)}</span> : dash
+    },
+  })
   cols.push({
     key: "date", label: "Status date", numeric: true, sort: (u) => u.statusDate ?? "",
     cell: (u) => (u.statusDate ? formatDate(u.statusDate) : dash),

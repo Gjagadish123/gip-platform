@@ -127,11 +127,12 @@ export async function logActivity(db: Db, e: Pick<ActivityEvent, 'projectId' | '
 /** `from`: the status this tab showed for each of `numbers` (the RPC refuses the change if one differs). */
 export async function setUnitStatuses(db: Db, a: {
   projectId: ID; numbers: string[]; from: UnitStatus[]; to: UnitStatus; batchId: string; message: string;
-  note?: string; date?: string; mortgagedTo?: string; documentNo?: string;
+  note?: string; date?: string; mortgagedTo?: string; documentNo?: string; dueAmount?: number;
 }) {
   ok(await db.rpc('set_unit_statuses', {
     p_project_id: a.projectId, p_numbers: a.numbers, p_from: a.from, p_to: a.to, p_batch_id: a.batchId,
     p_message: a.message, p_note: a.note, p_date: a.date, p_mortgaged_to: a.mortgagedTo, p_document_no: a.documentNo,
+    p_due_amount: a.dueAmount,
   }));
 }
 
