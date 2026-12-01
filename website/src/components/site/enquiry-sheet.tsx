@@ -23,6 +23,12 @@ export function EnquirySheet() {
         side="right"
         showCloseButton={false}
         className="gap-0 overflow-y-auto bg-white p-0 data-[side=right]:w-full data-[side=right]:border-l-0 data-[side=right]:sm:max-w-[500px]"
+        // Opened by itself: focus the panel, not the name field, so a phone does not raise its keyboard uninvited.
+        onOpenAutoFocus={(e) => {
+          if (!options.auto) return;
+          e.preventDefault();
+          (e.currentTarget as HTMLElement).focus();
+        }}
         onCloseAutoFocus={(e) => {
           if (opener.current?.isConnected) {
             e.preventDefault();

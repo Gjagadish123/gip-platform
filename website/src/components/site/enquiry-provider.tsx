@@ -26,6 +26,8 @@ export interface PageContext {
 export interface OpenOptions {
   interest?: InterestId;
   plot?: EnquiryPlot;
+  /** Opened by itself (the 5 s invitation), not by the visitor: the sheet does not put the cursor in a field. */
+  auto?: boolean;
 }
 
 interface EnquiryState {
@@ -85,7 +87,7 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
         t = window.setTimeout(fire, 1000); // the logo loader or a dialog holds the screen: try again in a second
         return;
       }
-      openEnquiry({ interest: pageRef.current.interest });
+      openEnquiry({ interest: pageRef.current.interest, auto: true });
     }, AUTO_DELAY);
     return () => window.clearTimeout(t);
   }, [openEnquiry]);
