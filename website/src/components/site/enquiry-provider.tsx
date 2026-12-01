@@ -41,6 +41,24 @@ interface EnquiryState {
 
 const Ctx = createContext<EnquiryState | null>(null);
 
+// The form opens by itself 5 s after a visitor arrives (client, 1 Dec 2026): once per visit (this tab's session), never
+// over the Home logo loader or another dialog (it waits for them), and not if the visitor already opened it or is on
+// Contact, which has the form on the page.
+const AUTO_KEY = "gip-enquiry-shown";
+const AUTO_DELAY = 5000;
+const remember = () => {
+  try {
+    sessionStorage.setItem(AUTO_KEY, "1");
+  } catch {}
+};
+const seen = () => {
+  try {
+    return sessionStorage.getItem(AUTO_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
 export function EnquiryProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [options, setOptions] = useState<OpenOptions>({});
@@ -51,8 +69,26 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setOptions(o);
     setOpen(true);
+    remember();
   }, []);
   const closeEnquiry = useCallback(() => setOpen(false), []);
+
+  const pageRef = useRef(page);
+  pageRef.current = page;
+  useEffect(() => {
+    if (seen()) return;
+    let t = window.setTimeout(function fire() {
+      if (seen()) return;
+      if (window.location.pathname.startsWith("/contact")) return remember();
+      const busy = document.documentElement.hasAttribute("data-intro") || document.body.hasAttribute("data-scroll-locked");
+      if (busy) {
+        t = window.setTimeout(fire, 1000); // the logo loader or a dialog holds the screen: try again in a second
+        return;
+      }
+      openEnquiry({ interest: pageRef.current.interest });
+    }, AUTO_DELAY);
+    return () => window.clearTimeout(t);
+  }, [openEnquiry]);
 
   const value = useMemo(
     () => ({ open, options, page, opener, openEnquiry, closeEnquiry, setPage }),
