@@ -103,6 +103,7 @@ export function StatusChangeDialog({
   request,
   units,
   type,
+  projectName,
   onCancel,
   onConfirm,
   onCloseAutoFocus,
@@ -111,6 +112,9 @@ export function StatusChangeDialog({
   /** The requested units (unchanged ones are counted, not changed). */
   units: Unit[]
   type: ProjectType
+  /** Named in the heading: plot numbers repeat across projects (client, 5 Dec 2026: Hold meant for Global City VI
+   *  was made on Global City V's plots with the same numbers). */
+  projectName: string
   onCancel: () => void
   onConfirm: (ids: string[], to: UnitStatus, opts: StatusChangeOptions) => void
   /** Focus goes back where the change started (the grid), not to <body>. */
@@ -124,7 +128,7 @@ export function StatusChangeDialog({
           onCloseAutoFocus()
         }}
         className="max-h-[90svh] overflow-y-auto data-[size=default]:max-w-[calc(100%-2rem)] data-[size=default]:sm:max-w-lg">
-        {request ? <DialogBody key={request.key} to={request.to} today={request.today} units={units} type={type} onConfirm={onConfirm} /> : null}
+        {request ? <DialogBody key={request.key} to={request.to} today={request.today} units={units} type={type} projectName={projectName} onConfirm={onConfirm} /> : null}
       </AlertDialogContent>
     </AlertDialog>
   )
@@ -135,12 +139,14 @@ function DialogBody({
   today,
   units,
   type,
+  projectName,
   onConfirm,
 }: {
   to: UnitStatus
   today: string
   units: Unit[]
   type: ProjectType
+  projectName: string
   onConfirm: (ids: string[], to: UnitStatus, opts: StatusChangeOptions) => void
 }) {
   const id = useId()
@@ -178,7 +184,7 @@ function DialogBody({
     <>
       <AlertDialogHeader>
         <AlertDialogTitle>
-          Mark {countLabel(type, n)} as {meta.label}?
+          Mark {countLabel(type, n)} in {projectName} as {meta.label}?
         </AlertDialogTitle>
         <AlertDialogDescription>
           The date and note go into each {type.unitNoun.toLowerCase()}&rsquo;s history. You can undo this right after.

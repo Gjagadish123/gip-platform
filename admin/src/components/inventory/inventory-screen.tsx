@@ -217,7 +217,7 @@ function InventoryBody({ project, type, units }: { project: Project; type: Proje
     if (!ids.length) return
     const batchId = actions.setUnitStatuses(project.id, ids, to, opts)
     const one = ids.length === 1 ? byId.get(ids[0]) : undefined
-    remember(batchId, `${one ? unitName(type, one) : countLabel(type, ids.length)} marked ${UNIT_STATUS_META[to].label}`)
+    remember(batchId, `${project.name}: ${one ? unitName(type, one) : countLabel(type, ids.length)} marked ${UNIT_STATUS_META[to].label}`)
   }
 
   function requestStatus(to: UnitStatus) {
@@ -626,6 +626,7 @@ function InventoryBody({ project, type, units }: { project: Project; type: Proje
         request={request}
         units={request ? request.ids.map((id) => byId.get(id)).filter((u): u is Unit => !!u) : []}
         type={type}
+        projectName={project.name}
         onCancel={() => setRequest(null)}
         onCloseAutoFocus={() => refocus(dialogReturn.current)}
         onConfirm={(ids, to, opts) => {
